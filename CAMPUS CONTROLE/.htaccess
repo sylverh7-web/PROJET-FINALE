@@ -1,0 +1,53 @@
+# ================================================================
+# .htaccess — Portail Étudiant Université de Yassa
+# ================================================================
+
+Options -Indexes
+ServerSignature Off
+
+# ---- Sécurité : interdire l'accès direct au dossier config ----
+<FilesMatch "^db\.php$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# ---- Autoriser les requêtes CORS ----
+<IfModule mod_headers.c>
+    Header set Access-Control-Allow-Origin "*"
+    Header set Access-Control-Allow-Methods "GET, POST, OPTIONS"
+    Header set Access-Control-Allow-Headers "Content-Type"
+</IfModule>
+
+# ---- Réécriture d'URL (optionnel, pour des URLs propres) ----
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /portail_yassa/
+
+    # Empêcher l'accès direct au dossier config
+    RewriteRule ^config/ - [F,L]
+
+    # Rediriger vers index.html si le fichier n'existe pas
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ index.html [QSA,L]
+</IfModule>
+
+# ---- Cacher les fichiers sensibles ----
+<FilesMatch "\.(sql|log|env|json)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# ---- Compression GZIP ----
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json
+</IfModule>
+
+# ---- Cache pour les assets statiques ----
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 week"
+    ExpiresByType application/javascript "access plus 1 week"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/svg+xml "access plus 1 month"
+</IfModule>
